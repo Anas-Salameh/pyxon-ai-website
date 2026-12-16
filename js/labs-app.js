@@ -141,11 +141,8 @@ function pageHome() {
       ${label('PYXON AI Labs')}
       <h1 class="h-mega" data-split>${words('Research that ships.')}</h1>
     </div>
-    <div class="hero-lead">
-      <span class="chip live">Arabic-first. Measured, not claimed.</span>
-      <p class="lead">The research engine behind PYXON-Eye. Arabic-first models, a native semantic layer and open tools, measured on public benchmarks and shipped into the platform.</p>
-    </div>
-    <div class="cta hero-cta"><a class="btn" href="#models">Meet the models ${arrow}</a><a class="btn ghost" href="#semantic-layer">The semantic layer</a>${D.film ? `<a class="link film-link" href="#home-film">${playIc}<span>Watch the film<i>, ${D.film.seconds} seconds</i></span></a>` : ''}</div>
+    <p class="lead hero-lead">The research engine behind PYXON-Eye. Arabic-first models, measured in public and shipped into the platform.</p>
+    <div class="cta hero-cta"><a class="btn" href="#models">Meet the models ${arrow}</a>${D.film ? `<a class="link film-link" href="#home-film">${playIc}<span>Watch the film<i>, ${D.film.seconds} seconds</i></span></a>` : ''}</div>
   </div>
 </section>
 
@@ -637,6 +634,7 @@ function onScroll() {
   hdr.classList.toggle('hide', y > 500 && y > lastY + 4 && !mnav.classList.contains('open'));
   if (y < lastY - 4 || y < 500) hdr.classList.remove('hide');
   lastY = y;
+  if (typeof hiWait !== 'undefined' && hiWait && y > vh * .6) { hiWait = false; showHi(); }
   const hs = $('.lab-hero');
   if (hs) hs.style.setProperty('--hp', REDUCE ? 0 : Math.max(0, Math.min(1, y / (hs.offsetHeight * .85))).toFixed(3));
   const rail = $('#rail');
@@ -679,7 +677,10 @@ pbtn.addEventListener('click', () => openPyxi(!panel.classList.contains('on')));
 panel.addEventListener('click', e => { if (e.target.closest('a')) openPyxi(false); });
 document.addEventListener('click', e => { if (panel.classList.contains('on') && !e.target.closest('#pyxiDock')) openPyxi(false); });
 let hiT;
-function setPyxi(r) { clearTimeout(hiT); hi.classList.remove('on'); hi.innerHTML = hiLines[r] || hiLines.home; hiT = setTimeout(() => { if (!panel.classList.contains('on')) { hi.classList.add('on'); setTimeout(() => hi.classList.remove('on'), 7000); } }, 2600); }
+let hiWait = false;
+function showHi() { if (!panel.classList.contains('on')) { hi.classList.add('on'); setTimeout(() => hi.classList.remove('on'), 7000); } }
+/* On Home the greeting waits until the visitor has scrolled past the opening scene, so the first screen stays calm. */
+function setPyxi(r) { clearTimeout(hiT); hi.classList.remove('on'); hi.innerHTML = hiLines[r] || hiLines.home; hiWait = r === 'home' && scrollY < innerHeight * .6; if (!hiWait) hiT = setTimeout(showHi, 2600); }
 hi.addEventListener('click', () => openPyxi(true));
 
 /* ---------- boot ---------- */
