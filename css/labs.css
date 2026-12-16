@@ -513,6 +513,13 @@ video.loopv.on{opacity:1}
 .film-play .tx b{font-size:clamp(16px,1.5vw,20px);font-variation-settings:"wdth" 100,"wght" 680;color:var(--ink)}
 .film-play .tx small{font-size:13.5px;color:var(--violet);font-variation-settings:"wdth" 100,"wght" 600}
 .window.film.playing .film-play{display:none}
+.film-sound{position:absolute;z-index:3;top:clamp(12px,2vw,22px);inset-inline-end:clamp(12px,2vw,22px);display:none;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border:0;border-radius:999px;cursor:pointer;font:inherit;font-size:14.5px;font-variation-settings:"wdth" 100,"wght" 660;color:#fff;background:linear-gradient(135deg,var(--violet),var(--royal) 60%,var(--cobalt));box-shadow:0 14px 34px -14px rgba(20,71,153,.8);animation:soundcue 2.4s var(--ease) infinite}
+.film-sound svg{width:20px;height:20px}
+.window.film.playing.silent .film-sound{display:inline-flex}
+.film-sound:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+@keyframes soundcue{50%{box-shadow:0 14px 34px -14px rgba(20,71,153,.8),0 0 0 8px rgba(91,58,158,.16)}}
+@media (prefers-reduced-motion:reduce){.film-sound{animation:none}}
+@media (max-width:640px){.film-sound{min-height:40px;padding:0 13px 0 11px;font-size:13px;gap:6px;top:8px;inset-inline-end:8px}.film-sound svg{width:17px;height:17px}}
 .film-link{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--violet)}
 .film-link svg.play{width:18px;height:18px}
 @media (max-width:640px){.film-play{gap:12px;padding:14px}.film-play .tx{padding:9px 13px}.film-play .tx small{font-size:12.5px}}
@@ -538,7 +545,7 @@ video.loopv.on{opacity:1}
 .lab-hero:hover .hero-art .spot,.hero-art .spot:focus-within{opacity:1}
 .hero-art .spot a.dot{width:28px;height:28px;box-shadow:0 8px 20px -10px rgba(10,17,36,.5),0 0 0 5px rgba(255,255,255,.2)}
 .hero-art .spot a.dot::before{width:8px;height:8px}
-@media (hover:none){.hero-art .spot{display:none}}
+@media (hover:none),(max-width:1020px){.hero-art .spot{display:none}}
 .spot.edge .tip{left:auto;right:-12px;transform:translate(0,6px)}
 .spot.edge:hover .tip,.spot.edge:focus-within .tip,.spot.edge.on .tip{transform:translate(0,0)}
 @media (min-aspect-ratio:1/1) and (max-width:900px){.hero-cta .film-link i{display:none}.lab-hero{min-height:480px}.lab-hero .hero-lead{font-size:15px;line-height:1.4;max-width:34ch}}

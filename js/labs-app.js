@@ -41,6 +41,7 @@ const filmSec = () => !D.film ? '' : `
   <div class="split head"><div>${label('The Labs on film')}<h2 class="h2" data-split>${words('From a question to PYXON-Eye, in one thread.')}</h2></div><p class="lead" data-reveal>${D.film.seconds} seconds on how work moves through the Labs: published research, Arabic-first models, public benchmarks, one shared meaning for data, governance, and then the platform.</p></div>
   <div class="window film" id="filmWin" data-reveal>
     <video id="film" playsinline preload="none" poster="assets/img/film-poster.webp" aria-label="PYXON AI Labs film: Research that ships"></video>
+    <button type="button" class="film-sound" id="filmSound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6l4.9 4V5.5l-4.9 4H4z" fill="currentColor"/><path d="M16 8.6a5 5 0 0 1 0 6.8M18.6 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Turn sound on</button>
     <button type="button" class="film-play" id="filmPlay"><span class="disc">${playIc}</span><span class="tx"><b>Play the film</b><small>${D.film.seconds} seconds, with sound</small></span></button>
   </div>
 </div></section>`;
@@ -508,27 +509,51 @@ function loops(root) {
   });
 }
 
-/* ---------- the Labs film: loads only when asked for, then plays with the browser's own controls ---------- */
+/* ---------- the Labs film: starts by itself when the visitor reaches it, pauses when they scroll away ----------
+   Browsers only allow sound after the visitor has clicked or tapped the page. Until then the film starts silent,
+   with its captions on and a "Turn sound on" button. With reduced motion or data saving it waits for the play button. */
+let fio;
 function bindFilm() {
-  const v = $('#film'), b = $('#filmPlay'), w = $('#filmWin');
+  const v = $('#film'), b = $('#filmPlay'), w = $('#filmWin'), sb = $('#filmSound');
+  if (fio) { fio.disconnect(); fio = null; }
   if (!v || !b) return;
-  b.addEventListener('click', () => {
-    if (!v.src) {
-      v.src = vfile('film');
-      try {
-        const t = s => { const m = Math.floor(s / 60), r = (s % 60).toFixed(3).padStart(6, '0'); return `00:${String(m).padStart(2, '0')}:${r}`; };
-        const vtt = 'WEBVTT\n\n' + D.film.cues.map(c => `${t(c[0])} --> ${t(c[1])} line:8%\n${c[2]}`).join('\n\n');
-        const tr = document.createElement('track');
-        tr.kind = 'captions'; tr.srclang = 'en'; tr.label = 'English'; tr.src = URL.createObjectURL(new Blob([vtt], { type: 'text/vtt' }));
-        v.append(tr);
-      } catch (e) {}
-    }
-    v.controls = true; w.classList.add('playing');
-    const p = v.play(); if (p && p.catch) p.catch(() => {});
-    v.focus({ preventScroll: true });
-  });
-  v.addEventListener('ended', () => { w.classList.remove('playing'); v.controls = false; $('b', b).textContent = 'Play it again'; });
-  v.addEventListener('error', () => { w.classList.remove('playing'); v.controls = false; $('b', b).textContent = 'The film could not load'; });
+  let auto = false, userPaused = false, done = false, ours = false;
+  const cap = on => { const t = v.textTracks[0]; if (t) t.mode = on ? 'showing' : 'disabled'; };
+  const load = () => {
+    if (v.src) return;
+    v.src = vfile('film');
+    try {
+      const t = s => { const m = Math.floor(s / 60), r = (s % 60).toFixed(3).padStart(6, '0'); return `00:${String(m).padStart(2, '0')}:${r}`; };
+      const vtt = 'WEBVTT\n\n' + D.film.cues.map(c => `${t(c[0])} --> ${t(c[1])} line:7% position:3% align:start size:62%\n${c[2]}`).join('\n\n');
+      const tr = document.createElement('track');
+      tr.kind = 'captions'; tr.srclang = 'en'; tr.label = 'English'; tr.src = URL.createObjectURL(new Blob([vtt], { type: 'text/vtt' }));
+      v.append(tr);
+    } catch (e) {}
+  };
+  const silent = on => { v.muted = on; w.classList.toggle('silent', on); cap(on); };
+  const start = withSound => {
+    load(); v.controls = true; w.classList.add('playing'); done = false; userPaused = false;
+    const quiet = () => { silent(true); const q = v.play(); if (q && q.catch) q.catch(() => { w.classList.remove('playing'); v.controls = false; }); };
+    if (!withSound) return quiet();
+    silent(false);
+    const p = v.play(); if (p && p.catch) p.catch(quiet);
+  };
+  b.addEventListener('click', () => { auto = false; if (done) v.currentTime = 0; start(true); v.focus({ preventScroll: true }); });
+  if (sb) sb.addEventListener('click', () => { v.currentTime = 0; silent(false); const p = v.play(); if (p && p.catch) p.catch(() => silent(true)); });
+  v.addEventListener('volumechange', () => { if (!v.muted && w.classList.contains('silent')) { w.classList.remove('silent'); cap(false); } });
+  v.addEventListener('pause', () => { if (!ours && !v.ended) userPaused = true; ours = false; });
+  v.addEventListener('play', () => { userPaused = false; });
+  v.addEventListener('ended', () => { done = true; w.classList.remove('playing', 'silent'); v.controls = false; $('b', b).textContent = 'Play it again'; });
+  v.addEventListener('error', () => { w.classList.remove('playing', 'silent'); v.controls = false; $('b', b).textContent = 'The film could not load'; });
+  if (LITE) return;
+  fio = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting && e.intersectionRatio >= .6) {
+      if (done || userPaused) return;
+      if (!v.src) { auto = true; start(!!(navigator.userActivation && navigator.userActivation.hasBeenActive)); }
+      else if (v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+    } else if (e.intersectionRatio < .25 && v.src && !v.paused) { ours = true; v.pause(); }
+  }), { threshold: [0, .25, .6] });
+  fio.observe(w);
 }
 
 /* ---------- per-page bindings ---------- */
@@ -634,7 +659,7 @@ function onScroll() {
   hdr.classList.toggle('hide', y > 500 && y > lastY + 4 && !mnav.classList.contains('open'));
   if (y < lastY - 4 || y < 500) hdr.classList.remove('hide');
   lastY = y;
-  if (typeof hiWait !== 'undefined' && hiWait && y > vh * .6) { hiWait = false; showHi(); }
+  if (typeof hiWait !== 'undefined' && hiWait && y > vh * .6) { const fw = $('#filmWin'); if (!fw || fw.getBoundingClientRect().bottom < vh * .5) { hiWait = false; showHi(); } }
   const hs = $('.lab-hero');
   if (hs) hs.style.setProperty('--hp', REDUCE ? 0 : Math.max(0, Math.min(1, y / (hs.offsetHeight * .85))).toFixed(3));
   const rail = $('#rail');
@@ -678,7 +703,7 @@ panel.addEventListener('click', e => { if (e.target.closest('a')) openPyxi(false
 document.addEventListener('click', e => { if (panel.classList.contains('on') && !e.target.closest('#pyxiDock')) openPyxi(false); });
 let hiT;
 let hiWait = false;
-function showHi() { if (!panel.classList.contains('on')) { hi.classList.add('on'); setTimeout(() => hi.classList.remove('on'), 7000); } }
+function showHi() { if ($('#filmWin.playing')) { clearTimeout(hiT); hiT = setTimeout(showHi, 6000); return; } if (!panel.classList.contains('on')) { hi.classList.add('on'); setTimeout(() => hi.classList.remove('on'), 7000); } }
 /* On Home the greeting waits until the visitor has scrolled past the opening scene, so the first screen stays calm. */
 function setPyxi(r) { clearTimeout(hiT); hi.classList.remove('on'); hi.innerHTML = hiLines[r] || hiLines.home; hiWait = r === 'home' && scrollY < innerHeight * .6; if (!hiWait) hiT = setTimeout(showHi, 2600); }
 hi.addEventListener('click', () => openPyxi(true));
