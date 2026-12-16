@@ -420,8 +420,7 @@ ${pgHero({ crumb: 'Team', label: 'Team', title: 'The people at the bench.', lead
 <section class="sec tight" id="sec-lab"><div class="wrap">
   <div class="head">${label('The Labs')}<h2 class="h2" data-split>${words('One lead. One bench. One thread.')}</h2></div>
   <div class="lead-card" data-reveal><span class="mono" aria-hidden="true">${initials(D.lead.name)}</span><div><h3 class="h3">${D.lead.name}</h3><p class="blue" style="font-variation-settings:'wdth' 100,'wght' 640;margin-top:4px">${D.lead.role}</p><p class="body" style="margin-top:10px">${D.lead.text}</p></div></div>
-  <div class="h4 mt" data-reveal>Lab engineers</div>
-  <div class="people" style="margin-top:18px">${D.engineers.map(n => `<div class="person" data-reveal><span class="mono sm" aria-hidden="true">${initials(n)}</span><span><b>${n}</b><span>AI Engineer</span></span><span></span></div>`).join('')}</div>
+  <p class="lead" data-reveal style="margin-top:28px;max-width:60ch">He works with a team of AI engineers across the four model families: language, vision, speech and embeddings.</p>
 </div></section>
 
 <section class="sec linen" id="sec-collab"><div class="wrap">

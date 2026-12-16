@@ -211,7 +211,6 @@ window.LAB = {
 
   /* People. */
   lead: { name: 'Dr. Hamza Salem', role: 'Leads PYXON AI Labs', text: 'Head of the Arabic-first research programme and corresponding author on the Labs papers.' },
-  engineers: ['Almuhanad Al-Nihmy', 'Sirojiddin Komolov', 'Salah Backash', 'Abdelrhman Abo Najm', 'Yousef Misbah'],
   collaborators: [
     { name: 'Manuel Mazzara', role: 'Advisor', url: 'https://scholar.google.com/citations?user=th6g2bgAAAAJ&hl=en' },
     { name: 'Giancarlo Succi', role: 'Advisor', url: 'https://scholar.google.com/citations?user=PdMO57sAAAAJ&hl=en' },
