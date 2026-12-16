@@ -127,24 +127,25 @@ function pageHome() {
     { x: 26.4, y: 60, t: 'Research', d: 'Two papers published by Springer, four more in progress.', go: '#research' },
     { x: 55.4, y: 71, t: 'Benchmarks', d: 'Measured on Balsam, the public Arabic LLM benchmark.', go: '#home-proof', up: 1 },
     { x: 70.6, y: 76, t: 'Models', d: 'Language, vision, speech and embeddings, Arabic-first.', go: '#models', up: 1 },
-    { x: 91.5, y: 36, t: 'The next room', d: 'PYXON-Eye, on PYXON.com. This is where the thread is woven.', href: 'platform' }
+    { x: 91.5, y: 36, t: 'The next room', d: 'PYXON-Eye, on PYXON.com. This is where the thread is woven.', href: 'platform', edge: 1 }
   ];
   return `
 <section class="lab-hero" id="sec-top">
-  <div class="wrap top">
-    <div>
+  <div class="hero-win" id="heroWin">
+    <div class="hero-art"><img class="art" src="assets/img/key-hero.webp" alt="A sunlit lab bench: a thread rises from a glass flask and becomes a blue ribbon that flows toward a loom in the next room" fetchpriority="high">
+    ${spots.map(s => `<div class="spot ${s.up ? 'up' : ''} ${s.edge ? 'edge' : ''}" style="left:${s.x}%;top:${s.y}%">${s.href ? `<a class="dot" href="${url(s.href)}" target="_blank" rel="noopener" aria-label="${s.t}"></a>` : `<a class="dot" href="${s.go}" aria-label="${s.t}"></a>`}<div class="tip"><b>${s.t}</b>${s.d}</div></div>`).join('')}</div>
+  </div>
+  <div class="hero-veil" aria-hidden="true"></div>
+  <div class="wrap hero-over">
+    <div class="hero-head">
       ${label('PYXON AI Labs')}
       <h1 class="h-mega" data-split>${words('Research that ships.')}</h1>
     </div>
-    <div data-reveal style="--d:.25s">
+    <div class="hero-lead">
+      <span class="chip live">Arabic-first. Measured, not claimed.</span>
       <p class="lead">The research engine behind PYXON-Eye. Arabic-first models, a native semantic layer and open tools, measured on public benchmarks and shipped into the platform.</p>
-      <div class="cta"><a class="btn" href="#models">Meet the models ${arrow}</a><a class="btn ghost" href="#semantic-layer">The semantic layer</a>${D.film ? `<a class="link film-link" href="#home-film">${playIc} Watch the film, ${D.film.seconds} seconds</a>` : ''}</div>
     </div>
-  </div>
-  <div class="hero-win" id="heroWin">
-    <div class="hero-art"><img class="art" src="assets/img/key-hero.webp" alt="A sunlit lab bench: a thread rises from a glass flask and becomes a blue ribbon that flows toward a loom in the next room" fetchpriority="high">
-    ${spots.map(s => `<div class="spot ${s.up ? 'up' : ''}" style="left:${s.x}%;top:${s.y}%">${s.href ? `<a class="dot" href="${url(s.href)}" target="_blank" rel="noopener" aria-label="${s.t}"></a>` : `<a class="dot" href="${s.go}" aria-label="${s.t}"></a>`}<div class="tip"><b>${s.t}</b>${s.d}</div></div>`).join('')}</div>
-    <div class="hero-cap"><span class="chip live">Arabic-first. Measured, not claimed.</span><span class="chip">Touch a point on the bench</span></div>
+    <div class="cta hero-cta"><a class="btn" href="#models">Meet the models ${arrow}</a><a class="btn ghost" href="#semantic-layer">The semantic layer</a>${D.film ? `<a class="link film-link" href="#home-film">${playIc}<span>Watch the film<i>, ${D.film.seconds} seconds</i></span></a>` : ''}</div>
   </div>
 </section>
 
@@ -636,8 +637,8 @@ function onScroll() {
   hdr.classList.toggle('hide', y > 500 && y > lastY + 4 && !mnav.classList.contains('open'));
   if (y < lastY - 4 || y < 500) hdr.classList.remove('hide');
   lastY = y;
-  const hw = $('#heroWin');
-  if (hw) { const r = hw.getBoundingClientRect(); const p = Math.max(0, Math.min(1, (vh * .92 - r.top) / (vh * .62))); hw.style.setProperty('--hp', REDUCE ? 1 : p.toFixed(3)); }
+  const hs = $('.lab-hero');
+  if (hs) hs.style.setProperty('--hp', REDUCE ? 0 : Math.max(0, Math.min(1, y / (hs.offsetHeight * .85))).toFixed(3));
   const rail = $('#rail');
   if (rail.children.length) {
     let act = 0;
