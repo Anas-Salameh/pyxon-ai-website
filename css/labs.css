@@ -519,7 +519,7 @@ video.loopv.on{opacity:1}
 
 /* ---------- landing: full-screen living hero ---------- */
 .lab-hero{padding:0;height:100vh;height:100svh;min-height:600px;max-height:1280px;background:var(--paper)}
-.hero-win{position:absolute;inset:0;margin:0;width:auto;aspect-ratio:auto;clip-path:none;container-type:size;--ox:50%;--oy:78%;animation:heroIn 2.2s var(--ease) both}
+.hero-win{position:absolute;inset:0;margin:0;width:auto;aspect-ratio:auto;clip-path:none;container-type:size;--ox:50%;--oy:55%;animation:heroIn 2.2s var(--ease) both}
 .hero-win::after{display:none}
 @keyframes heroIn{from{opacity:0;transform:scale(1.07)}}
 @keyframes heroUp{from{opacity:0;transform:translateY(26px)}}
